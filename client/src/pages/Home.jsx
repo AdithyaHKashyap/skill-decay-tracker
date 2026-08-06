@@ -1,6 +1,7 @@
 import { Link } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import { ArrowRight, BookOpen, Brain, Check, Sparkles, TrendingUp, BarChart3, Minus, Clock, Zap, Target, Feather } from 'lucide-react';
+import { useAuth } from "../context/AuthContext";
 
 const steps = [
   {
@@ -38,6 +39,8 @@ const techStack = [
 ];
 
 export default function Home() {
+  const { user } = useAuth();
+
   return (
     <div className="min-h-screen">
       {/* hero */}
@@ -74,9 +77,12 @@ export default function Home() {
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.5, delay: 0.2 }}
           >
-            <Link to="/signup" className="btn-hand px-6 py-3 text-lg font-hand inline-flex items-center gap-2 w-full sm:w-auto justify-center">
-              start tracking <ArrowRight size={20} strokeWidth={2.5} />
-            </Link>
+            <Link
+  to={user ? "/dashboard" : "/signup"}
+  className="btn-hand px-6 py-3 text-lg font-hand inline-flex items-center gap-2 w-full sm:w-auto justify-center"
+>
+  start tracking <ArrowRight size={20} strokeWidth={2.5} />
+</Link>
           </motion.div>
 
           {/* dashed arrow pointing to CTA */}
