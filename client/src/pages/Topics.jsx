@@ -16,7 +16,7 @@ export default function Topics() {
   const [formError, setFormError] = useState('');
   const [submitting, setSubmitting] = useState(false);
   const [inputFocused, setInputFocused] = useState(false);
-
+  const [searchTerm, setSearchTerm] = useState("");
   const fetchTopics = () => {
     setLoading(true);
     const url = filter ? `/topics?subject=${encodeURIComponent(filter)}` : '/topics';
@@ -69,12 +69,15 @@ export default function Topics() {
   return (
     <div>
       <div className="flex items-center justify-between mb-6">
-        <div>
-          <h1 className="text-4xl md:text-5xl font-hand text-pencil" style={{ transform: 'rotate(-0.5deg)' }}>
-            all topics
-          </h1>
-          <p className="text-lg font-body text-pencil/50 mt-1">{topics.length} total</p>
-        </div>
+        <div className="mb-4">
+  <input
+    type="text"
+    placeholder="Search topics..."
+    value={searchTerm}
+    onChange={(e) => setSearchTerm(e.target.value)}
+    className="w-full rounded-lg border border-gray-300 px-4 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500"
+  />
+</div>
         <motion.button
           whileHover={{ scale: 1.04 }}
           whileTap={{ scale: 0.96 }}
@@ -212,8 +215,12 @@ export default function Topics() {
         <p className="text-xl font-hand text-pencil/40 pt-8 text-center">no topics yet</p>
       ) : (
         <div className="space-y-3">
-          {topics.map((t, i) => (
-            <motion.div
+{topics
+  .filter((t) =>
+    t.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
+    t.subject.toLowerCase().includes(searchTerm.toLowerCase())
+  )
+  .map((t, i) => (            <motion.div
               key={t._id}
               layout
               className="topic-item card-hand px-3 sm:px-5 py-3 sm:py-4 flex items-center justify-between gap-2 sm:gap-0"
