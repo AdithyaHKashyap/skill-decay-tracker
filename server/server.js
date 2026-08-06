@@ -1,4 +1,5 @@
 require('dotenv').config();
+console.log("Loaded URI:", process.env.MONGODB_URI);
 const express = require('express');
 const cookieParser = require('cookie-parser');
 const cors = require('cors');
