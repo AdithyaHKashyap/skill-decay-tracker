@@ -32,7 +32,7 @@ const path = require('path');
 app.get('/api/health', (_req, res) => {
   res.json({ status: 'ok' });
 });
-
+/*
 // serve frontend static assets in production
 if (process.env.NODE_ENV === 'production') {
   app.use(express.static(path.join(__dirname, '../client/dist')));
@@ -40,6 +40,7 @@ if (process.env.NODE_ENV === 'production') {
     res.sendFile(path.resolve(__dirname, '../client/dist/index.html'));
   });
 }
+  */
 
 // error handler
 app.use(errorHandler);
