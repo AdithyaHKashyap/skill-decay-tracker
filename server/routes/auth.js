@@ -5,7 +5,9 @@ const { body, validationResult } = require('express-validator');
 const User = require('../models/User');
 
 const router = express.Router();
+
 const SALT_ROUNDS = 10;
+const isProduction = process.env.NODE_ENV === "production";
 
 router.post('/signup', [
   body('name').trim().notEmpty().withMessage('name is required'),
@@ -28,15 +30,28 @@ router.post('/signup', [
     const passwordHash = await bcrypt.hash(password, SALT_ROUNDS);
     const user = await User.create({ name, email, passwordHash });
 
-    const token = jwt.sign({ userId: user._id }, process.env.JWT_SECRET, { expiresIn: '7d' });
-    res.cookie('token', token, {
+    const token = jwt.sign(
+      { userId: user._id },
+      process.env.JWT_SECRET,
+      { expiresIn: '7d' }
+    );
+
+    res.cookie("token", token, {
       httpOnly: true,
-      secure: process.env.NODE_ENV === 'production',
-      sameSite: 'lax',
+      secure: isProduction,
+      sameSite: isProduction ? "none" : "lax",
       maxAge: 7 * 24 * 60 * 60 * 1000,
     });
 
-    res.status(201).json({ user: { id: user._id, name: user.name, email: user.email, emailDigest: user.emailDigest } });
+    res.status(201).json({
+      user: {
+        id: user._id,
+        name: user.name,
+        email: user.email,
+        emailDigest: user.emailDigest
+      }
+    });
+
   } catch (err) {
     next(err);
   }
@@ -53,64 +68,118 @@ router.post('/login', [
     }
 
     const { email, password } = req.body;
+
     const user = await User.findOne({ email });
+
     if (!user) {
       return res.status(401).json({ error: 'invalid credentials' });
     }
 
     const match = await bcrypt.compare(password, user.passwordHash);
+
     if (!match) {
       return res.status(401).json({ error: 'invalid credentials' });
     }
 
-    const token = jwt.sign({ userId: user._id }, process.env.JWT_SECRET, { expiresIn: '7d' });
-    res.cookie('token', token, {
+    const token = jwt.sign(
+      { userId: user._id },
+      process.env.JWT_SECRET,
+      { expiresIn: '7d' }
+    );
+
+    res.cookie("token", token, {
       httpOnly: true,
-      secure: process.env.NODE_ENV === 'production',
-      sameSite: 'lax',
+      secure: isProduction,
+      sameSite: isProduction ? "none" : "lax",
       maxAge: 7 * 24 * 60 * 60 * 1000,
     });
 
-    res.json({ user: { id: user._id, name: user.name, email: user.email, emailDigest: user.emailDigest } });
+    res.json({
+      user: {
+        id: user._id,
+        name: user.name,
+        email: user.email,
+        emailDigest: user.emailDigest
+      }
+    });
+
   } catch (err) {
     next(err);
   }
 });
+router.post("/logout", (req, res) => {
+  res.clearCookie("token", {
+    httpOnly: true,
+    secure: isProduction,
+    sameSite: isProduction ? "none" : "lax",
+  });
 
-router.post('/logout', (req, res) => {
-  res.clearCookie('token');
-  res.json({ message: 'logged out' });
+  res.json({ message: "logged out" });
 });
 
-router.get('/me', async (req, res, next) => {
+router.get("/me", async (req, res, next) => {
   const token = req.cookies.token;
-  if (!token) return res.status(401).json({ error: 'not authenticated' });
+
+  if (!token) {
+    return res.status(401).json({ error: "not authenticated" });
+  }
 
   try {
     const decoded = jwt.verify(token, process.env.JWT_SECRET);
-    const user = await User.findById(decoded.userId).select('-passwordHash');
-    if (!user) return res.status(401).json({ error: 'user not found' });
-    res.json({ user: { id: user._id, name: user.name, email: user.email, emailDigest: user.emailDigest } });
+
+    const user = await User.findById(decoded.userId).select("-passwordHash");
+
+    if (!user) {
+      return res.status(401).json({ error: "user not found" });
+    }
+
+    res.json({
+      user: {
+        id: user._id,
+        name: user.name,
+        email: user.email,
+        emailDigest: user.emailDigest,
+      },
+    });
   } catch {
-    res.status(401).json({ error: 'invalid token' });
+    res.status(401).json({ error: "invalid token" });
   }
 });
 
-router.patch('/profile', async (req, res, next) => {
+router.patch("/profile", async (req, res, next) => {
   const token = req.cookies.token;
-  if (!token) return res.status(401).json({ error: 'not authenticated' });
+
+  if (!token) {
+    return res.status(401).json({ error: "not authenticated" });
+  }
 
   try {
     const decoded = jwt.verify(token, process.env.JWT_SECRET);
+
     const updates = {};
-    if (typeof req.body.emailDigest === 'boolean') {
+
+    if (typeof req.body.emailDigest === "boolean") {
       updates.emailDigest = req.body.emailDigest;
     }
 
-    const user = await User.findByIdAndUpdate(decoded.userId, updates, { new: true }).select('-passwordHash');
-    if (!user) return res.status(404).json({ error: 'user not found' });
-    
-    res.json({ user: { id: user._id, name: user.name, email: user.email, emailDigest: user.emailDigest } });
+    const user = await User.findByIdAndUpdate(
+      decoded.userId,
+      updates,
+      { new: true }
+    ).select("-passwordHash");
+
+    if (!user) {
+      return res.status(404).json({ error: "user not found" });
+    }
+
+    res.json({
+      user: {
+        id: user._id,
+        name: user.name,
+        email: user.email,
+        emailDigest: user.emailDigest,
+      },
+    });
   } catch (err) {
     next(err);
   }
