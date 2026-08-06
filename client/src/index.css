@@ -198,3 +198,9 @@
   scrollbar-width: thin;
   scrollbar-color: rgba(45, 45, 45, 0.45) rgba(45, 45, 45, 0.08);
 }
+
+.review-day {
+  background: #4f46e5 !important;
+  color: white !important;
+  border-radius: 50%;
+}

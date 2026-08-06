@@ -14,6 +14,7 @@ import Dashboard from './pages/Dashboard';
 import Topics from './pages/Topics';
 import TopicDetail from './pages/TopicDetail';
 import Stats from './pages/Stats';
+import CalendarPage from "./pages/Calendar";
 
 gsap.registerPlugin(ScrollTrigger, useGSAP);
 import { ThinkingOrb } from 'thinking-orbs';
@@ -103,6 +104,16 @@ export default function App() {
               <Route path="/topics/:id" element={<ProtectedRoute><PageWrapper><TopicDetail /></PageWrapper></ProtectedRoute>} />
               <Route path="/stats" element={<ProtectedRoute><PageWrapper><Stats /></PageWrapper></ProtectedRoute>} />
               <Route path="*" element={<Navigate to={user ? "/dashboard" : "/"} />} />
+              <Route
+  path="/calendar"
+  element={
+    <ProtectedRoute>
+      <PageWrapper>
+        <CalendarPage />
+      </PageWrapper>
+    </ProtectedRoute>
+  }
+/>
             </Routes>
           </AnimatePresence>
         </main>

@@ -10,6 +10,7 @@ const links = [
   { to: '/dashboard', label: 'dashboard' },
   { to: '/topics', label: 'topics' },
   { to: '/stats', label: 'stats' },
+  { to: '/calendar', label: 'calendar' },
 ];
 
 export default function Navbar() {
